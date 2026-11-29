@@ -3,6 +3,11 @@ spring:
     name: vms-backend
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 12MB
 
 server:
   port: ${SERVER_PORT:8080}
@@ -17,11 +22,15 @@ springdoc:
     tags-sorter: alpha
     operations-sorter: method
 
+cloudinary:
+  enabled: ${CLOUDINARY_ENABLED:true}
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+  api-key: ${CLOUDINARY_API_KEY:}
+  api-secret: ${CLOUDINARY_API_SECRET:}
+
 app:
   cors:
-    allowed-origins:
-      - "http://localhost:*"
-      - "http://127.0.0.1:*"
+    allowed-origins: []
     allowed-methods:
       - "GET"
       - "POST"

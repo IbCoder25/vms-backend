@@ -1,8 +1,9 @@
 package com.vms.backend.config;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.util.StringUtils;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
@@ -10,31 +11,26 @@ import org.springframework.web.filter.CorsFilter;
 import java.util.List;
 
 @Configuration
+@EnableConfigurationProperties(CorsProperties.class)
 public class CorsConfig {
 
-    @Value("${app.cors.allowed-origins:http://localhost:*,http://127.0.0.1:*}")
-    private List<String> allowedOrigins;
-
-    @Value("${app.cors.allowed-methods:GET,POST,PUT,PATCH,DELETE,OPTIONS}")
-    private List<String> allowedMethods;
-
-    @Value("${app.cors.allowed-headers:*}")
-    private List<String> allowedHeaders;
-
-    @Value("${app.cors.allow-credentials:true}")
-    private boolean allowCredentials;
-
-    @Value("${app.cors.max-age:3600}")
-    private long maxAge;
-
     @Bean
-    public CorsFilter corsFilter() {
+    public CorsFilter corsFilter(CorsProperties properties) {
+        List<String> origins = properties.getAllowedOrigins().stream()
+                .filter(StringUtils::hasText)
+                .map(String::trim)
+                .toList();
+
+        if (origins.contains("*")) {
+            throw new IllegalStateException("Wildcard '*' is not permitted in app.cors.allowed-origins.");
+        }
+
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(allowedOrigins);
-        config.setAllowedMethods(allowedMethods);
-        config.setAllowedHeaders(allowedHeaders);
-        config.setAllowCredentials(allowCredentials);
-        config.setMaxAge(maxAge);
+        config.setAllowedOriginPatterns(origins);
+        config.setAllowedMethods(properties.getAllowedMethods());
+        config.setAllowedHeaders(properties.getAllowedHeaders());
+        config.setAllowCredentials(properties.isAllowCredentials());
+        config.setMaxAge(properties.getMaxAge());
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
