@@ -9,6 +9,8 @@ spring:
       ddl-auto: validate
     show-sql: false
     open-in-view: false
+  flyway:
+    baseline-on-migrate: false
 
 logging:
   level:

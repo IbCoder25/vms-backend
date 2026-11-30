@@ -3,6 +3,8 @@ package com.vms.backend.modules.vehicles.entity;
 
 import jakarta.persistence.*;
 
+import java.time.Instant;
+
 @Entity
 @Table(name = "vehicles")
 public class Vehicle {
@@ -28,6 +30,9 @@ public class Vehicle {
 
     @Column(nullable = false)
     private String status;
+
+    @Column(name = "archived_at", nullable = true)
+    private Instant archivedAt;
 
     public Vehicle() {
     }
@@ -84,5 +89,13 @@ public class Vehicle {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Instant getArchivedAt() {
+        return archivedAt;
+    }
+
+    public void setArchivedAt(Instant archivedAt) {
+        this.archivedAt = archivedAt;
     }
 }
