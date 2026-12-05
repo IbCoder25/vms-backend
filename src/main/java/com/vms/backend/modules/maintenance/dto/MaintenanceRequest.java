@@ -26,6 +26,5 @@ public record MaintenanceRequest(
         @Size(max = 5000, message = "Notes must not exceed 5000 characters.")
         String notes,
 
-        @FutureOrPresent(message = "Next maintenance date must be today or in the future.")
-        LocalDate nextMaintenanceDate
+       LocalDate nextMaintenanceDate
 ) {}

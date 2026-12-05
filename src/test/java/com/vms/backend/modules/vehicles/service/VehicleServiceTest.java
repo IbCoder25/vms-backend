@@ -1,6 +1,7 @@
 package com.vms.backend.modules.vehicles.service;
 
 import com.vms.backend.common.exception.BusinessException;
+import com.vms.backend.modules.assignments.repository.AssignmentRepository;
 import com.vms.backend.modules.vehicles.dto.VehicleRequest;
 import com.vms.backend.modules.vehicles.dto.VehicleResponse;
 import com.vms.backend.modules.vehicles.entity.Vehicle;
@@ -30,6 +31,9 @@ class VehicleServiceTest {
 
     @Mock
     private VehicleRepository vehicleRepository;
+
+    @Mock
+    private AssignmentRepository assignmentRepository;
 
     @InjectMocks
     private VehicleService vehicleService;
@@ -97,12 +101,36 @@ class VehicleServiceTest {
         when(vehicleRepository.findById(1L))
                 .thenReturn(Optional.of(vehicle));
 
+        when(assignmentRepository.existsByVehicleIdAndReleasedAtIsNull(1L))
+                .thenReturn(false);
+
         vehicleService.deleteVehicle(1L);
 
         assertNotNull(vehicle.getArchivedAt());
 
         verify(vehicleRepository).save(vehicle);
         verify(vehicleRepository, never()).delete(vehicle);
+    }
+
+    @Test
+    void deleteVehicleWithActiveAssignmentShouldThrowBusinessException() {
+        Vehicle vehicle = createVehicle();
+        ReflectionTestUtils.setField(vehicle, "id", 1L);
+
+        when(vehicleRepository.findById(1L))
+                .thenReturn(Optional.of(vehicle));
+
+        when(assignmentRepository.existsByVehicleIdAndReleasedAtIsNull(1L))
+                .thenReturn(true);
+
+        assertThrows(
+                BusinessException.class,
+                () -> vehicleService.deleteVehicle(1L)
+        );
+
+        assertNull(vehicle.getArchivedAt());
+
+        verify(vehicleRepository, never()).save(any(Vehicle.class));
     }
 
     @Test

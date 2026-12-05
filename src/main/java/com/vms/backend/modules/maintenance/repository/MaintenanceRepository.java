@@ -20,4 +20,13 @@ public interface MaintenanceRepository extends
         WHERE (:vehicleId IS NULL OR m.vehicle.id = :vehicleId)
     """)
     BigDecimal calculateTotalCost(@Param("vehicleId") Long vehicleId);
+
+    @Query("SELECT COUNT(m) FROM MaintenanceRecord m")
+    long countAllMaintenanceRecords();
+
+    @Query("""
+        SELECT COALESCE(SUM(m.cost), 0)
+        FROM MaintenanceRecord m
+        """)
+    BigDecimal calculateOverallMaintenanceCost();
 }

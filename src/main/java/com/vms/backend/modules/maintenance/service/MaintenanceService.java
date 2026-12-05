@@ -29,8 +29,7 @@ public class MaintenanceService {
 
     public MaintenanceService(
             MaintenanceRepository maintenanceRepository,
-            VehicleRepository vehicleRepository
-    ) {
+            VehicleRepository vehicleRepository) {
         this.maintenanceRepository = maintenanceRepository;
         this.vehicleRepository = vehicleRepository;
     }
@@ -39,8 +38,7 @@ public class MaintenanceService {
         Vehicle vehicle = vehicleRepository.findById(vehicleId)
                 .filter(v -> v.getArchivedAt() == null)
                 .orElseThrow(() -> new BusinessException(
-                        "Active vehicle not found."
-                ));
+                        "Active vehicle not found."));
 
         validateDates(request);
 
@@ -58,8 +56,7 @@ public class MaintenanceService {
             LocalDate from,
             LocalDate to,
             int page,
-            int size
-    ) {
+            int size) {
         if (!vehicleRepository.existsById(vehicleId)) {
             throw new BusinessException("Vehicle not found.");
         }
@@ -103,8 +100,7 @@ public class MaintenanceService {
 
         if (record.getVehicle().getArchivedAt() != null) {
             throw new BusinessException(
-                    "Cannot update maintenance for an archived vehicle."
-            );
+                    "Cannot update maintenance for an archived vehicle.");
         }
 
         validateDates(request);
@@ -118,8 +114,7 @@ public class MaintenanceService {
 
         if (record.getVehicle().getArchivedAt() != null) {
             throw new BusinessException(
-                    "Cannot delete maintenance for an archived vehicle."
-            );
+                    "Cannot delete maintenance for an archived vehicle.");
         }
 
         maintenanceRepository.delete(record);
@@ -135,7 +130,9 @@ public class MaintenanceService {
                 ? maintenanceRepository.count()
                 : maintenanceRepository.countByVehicleId(vehicleId);
 
-        BigDecimal total = maintenanceRepository.calculateTotalCost(vehicleId);
+        BigDecimal total = vehicleId == null
+                ? maintenanceRepository.calculateOverallMaintenanceCost()
+                : maintenanceRepository.calculateTotalCost(vehicleId);
 
         return new MaintenanceSummary(count, total);
     }
@@ -143,14 +140,12 @@ public class MaintenanceService {
     private MaintenanceRecord findRecord(Long id) {
         return maintenanceRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(
-                        "Maintenance record not found."
-                ));
+                        "Maintenance record not found."));
     }
 
     private void applyRequest(
             MaintenanceRecord record,
-            MaintenanceRequest request
-    ) {
+            MaintenanceRequest request) {
         record.setMaintenanceType(request.maintenanceType());
         record.setMaintenanceDate(request.maintenanceDate());
         record.setCost(request.cost());
@@ -162,33 +157,29 @@ public class MaintenanceService {
     private void validateDates(MaintenanceRequest request) {
         if (request.nextMaintenanceDate() != null
                 && request.nextMaintenanceDate()
-                .isBefore(request.maintenanceDate())) {
+                        .isBefore(request.maintenanceDate())) {
             throw new BusinessException(
-                    "Next maintenance date cannot be before maintenance date."
-            );
+                    "Next maintenance date cannot be before maintenance date.");
         }
     }
 
     private void validatePeriod(LocalDate from, LocalDate to) {
         if (from != null && to != null && from.isAfter(to)) {
             throw new BusinessException(
-                    "Start date cannot be after end date."
-            );
+                    "Start date cannot be after end date.");
         }
     }
 
     private Pageable createPageable(int page, int size) {
         if (page < 0 || size < 1 || size > 100) {
             throw new BusinessException(
-                    "Page must be non-negative and size must be between 1 and 100."
-            );
+                    "Page must be non-negative and size must be between 1 and 100.");
         }
 
         return PageRequest.of(
                 page,
                 size,
-                Sort.by(Sort.Direction.DESC, "maintenanceDate")
-        );
+                Sort.by(Sort.Direction.DESC, "maintenanceDate"));
     }
 
     private MaintenanceResponse toResponse(MaintenanceRecord record) {
@@ -203,7 +194,6 @@ public class MaintenanceService {
                 record.getNotes(),
                 record.getNextMaintenanceDate(),
                 record.getCreatedAt(),
-                record.getUpdatedAt()
-        );
+                record.getUpdatedAt());
     }
 }

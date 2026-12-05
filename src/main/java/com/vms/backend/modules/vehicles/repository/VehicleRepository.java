@@ -10,4 +10,8 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long>,
         JpaSpecificationExecutor<Vehicle> {
 
     boolean existsByVehicleNumberIgnoreCase(String vehicleNumber);
+
+    long countByArchivedAtIsNull();
+
+    long countByArchivedAtIsNullAndStatusIgnoreCase(String status);
 }
