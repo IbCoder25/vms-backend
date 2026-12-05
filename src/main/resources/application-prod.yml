@@ -10,7 +10,7 @@ spring:
     show-sql: false
     open-in-view: false
   flyway:
-    baseline-on-migrate: false
+    baseline-on-migrate: true
 
 logging:
   level:
